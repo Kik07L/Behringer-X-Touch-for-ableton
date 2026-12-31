@@ -21,7 +21,7 @@ class SoftwareController(MackieControlComponent):
         self.__pending_delete = {"cue_index": None, "cue_time": None, "expire_time": None}
         av.add_is_view_visible_listener(u'Session', self.__update_session_arranger_button_led)
         av.add_is_view_visible_listener(u'Detail/Clip', self.__update_detail_sub_view_button_led)
-        av.add_is_view_visible_listener(u'Detail/DeviceChain', self.__update_detail_sub_view_button_led)
+        av.add_is_view_visible_listener(u'Detail/DeviceChain', self.__update_detail_device_chain_button_led)
         av.add_is_view_visible_listener(u'Browser', self.__update_browser_button_led)
         av.add_is_view_visible_listener(u'Detail', self.__update_detail_button_led)
         self.song().view.add_draw_mode_listener(self.__update_draw_mode_button_led)
@@ -46,12 +46,16 @@ class SoftwareController(MackieControlComponent):
         av = self.application().view
         av.remove_is_view_visible_listener(u'Session', self.__update_session_arranger_button_led)
         av.remove_is_view_visible_listener(u'Detail/Clip', self.__update_detail_sub_view_button_led)
-        av.remove_is_view_visible_listener(u'Detail/DeviceChain', self.__update_detail_sub_view_button_led)
+        v.remove_is_view_visible_listener(u'Detail/DeviceChain', self.__update_detail_device_chain_button_led)
         av.remove_is_view_visible_listener(u'Browser', self.__update_browser_button_led)
         av.remove_is_view_visible_listener(u'Detail', self.__update_detail_button_led)
         self.song().view.remove_draw_mode_listener(self.__update_draw_mode_button_led)
         self.song().remove_back_to_arranger_listener(self.__update_back_to_arranger_button_led)
         self.song().remove_can_capture_midi_listener(self.__update_capture_midi_button_led)
+        if self.song().session_automation_record_has_listener(self.__update_automation_record_button_led):
+            self.song().remove_session_automation_record_listener(self.__update_automation_record_button_led)
+        if self.song().re_enable_automation_enabled_has_listener(self.__update_re_enable_automation_enabled_button_led):
+            self.song().remove_re_enable_automation_enabled_listener(self.__update_re_enable_automation_enabled_button_led)      
         self.song().remove_arrangement_overdub_listener(self.__update_arrangement_overdub_button_led)
         self.song().remove_midi_recording_quantization_listener(self._update_function_keys_leds)
         self.song().remove_cue_points_listener(self.__on_cues_changed)
@@ -566,6 +570,9 @@ class SoftwareController(MackieControlComponent):
         else:
             self.send_button_led(SID_SOFTWARE_INPUTS, BUTTON_STATE_OFF)
 
+    def __update_detail_device_chain_button_led(self):
+        self.__update_detail_sub_view_button_led()
+    
     def __update_browser_button_led(self):
         if self.application().view.is_view_visible(u'Browser'):
             self.send_button_led(SID_SOFTWARE_AUDIO_INST, BUTTON_STATE_ON)
