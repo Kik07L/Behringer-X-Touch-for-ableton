@@ -46,7 +46,7 @@ class SoftwareController(MackieControlComponent):
         av = self.application().view
         av.remove_is_view_visible_listener(u'Session', self.__update_session_arranger_button_led)
         av.remove_is_view_visible_listener(u'Detail/Clip', self.__update_detail_sub_view_button_led)
-        v.remove_is_view_visible_listener(u'Detail/DeviceChain', self.__update_detail_device_chain_button_led)
+        av.remove_is_view_visible_listener(u'Detail/DeviceChain', self.__update_detail_device_chain_button_led)
         av.remove_is_view_visible_listener(u'Browser', self.__update_browser_button_led)
         av.remove_is_view_visible_listener(u'Detail', self.__update_detail_button_led)
         self.song().view.remove_draw_mode_listener(self.__update_draw_mode_button_led)
